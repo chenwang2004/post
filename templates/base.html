@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+    <meta name="description" content=""/>
+    <meta name="author" content=""/>
+    <meta name="referrer" content="no-referrer"/>
+    <title>{% block title %}{% endblock %}</title>
+    {% block stylecontent %}{% endblock %}
+</head>
+<style>
+    a {
+        text-decoration: none;
+    }
+    .movie_action{
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        top: 50%;
+        width: 30%;
+        transform: translate(-50%,-50%);
+    }
+    .bg{
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        left: 0;
+        top: 0;
+        background: rgba(0,0,0,.2);
+    }
+    .nav-item:hover .dropdown-menu{
+        display: block;
+    }
+</style>
+<body class="sb-nav-fixed">
+<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+    <a class="navbar-brand ps-3" href="/home">校园招聘数据分析系统</a>
+    <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i
+            class="fas fa-bars"></i></button>
+    <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+    </form>
+    <!-- 用户操作区域 -->
+    <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+        {% if session.get('user_id') %}
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-user fa-fw"></i> {{ session.get('username') }}</a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" href="/profile">个人资料</a></li>
+                    <li><a class="dropdown-item" href="/resumes">我的简历</a></li>
+                    <li><a class="dropdown-item" href="/applications">我的投递</a></li>
+                    <li><a class="dropdown-item" href="/favorites">我的收藏</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout">注销</a></li>
+                </ul>
+            </li>
+        {% else %}
+            <li class="nav-item">
+                <a class="nav-link" href="/login">登录</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/register">注册</a>
+            </li>
+            
+        {% endif %}
+    </ul>
+</nav>
+<div id="layoutSidenav">
+    <div id="layoutSidenav_nav">
+        <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+            <div class="sb-sidenav-menu">
+                <div class="nav">
+                    {% if session.get('user_id') %}
+                    <div class="sb-sidenav-menu-heading">首页</div>
+                    <a class="nav-link {% if request.path == '/recruitment_analysis' %}active{% endif %} " href="/recruitment_analysis">
+                        <div class="sb-nav-link-icon">
+                            <svg class="bi bi-layout-text-window" width="1em" height="1em" viewBox="0 0 16 16"
+                                 fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd"
+                                      d="M14 1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                                <path fill-rule="evenodd"
+                                      d="M11 15V4h1v11h-1zm4.5-11H.5V3h15v1zM3 6.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5z"/>
+                            </svg>
+                        </div>
+                        大屏
+                    </a>
+                    <a class="nav-link {% if request.path == '/home' %}active{% endif %}" href="/home">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-display" viewBox="0 0 16 16">
+                                <path d="M0 4s0-2 2-2h12s2 0 2 2v6s0 2-2 2h-4c0 .667.083 1.167.25 1.5H11a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1h.75c.167-.333.25-.833.25-1.5H2s-2 0-2-2V4zm1.398-.855a.758.758 0 0 0-.254.302A1.46 1.46 0 0 0 1 4.01V10c0 .325.078.502.145.602.07.105.17.188.302.254a1.464 1.464 0 0 0 .538.143L2.01 11H14c.325 0 .502-.078.602-.145a.758.758 0 0 0 .254-.302 1.464 1.464 0 0 0 .143-.538L15 9.99V4c0-.325-.078-.502-.145-.602a.757.757 0 0 0-.302-.254A1.46 1.46 0 0 0 13.99 3H2c-.325 0-.502.078-.602.145z"/>
+                            </svg>
+                        </div>
+                        首页
+                    </a>
+                    <a class="nav-link {% if request.path == '/applications' %}active{% endif %}" href="/applications">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-briefcase" viewBox="0 0 16 16">
+                                <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1h-3zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5zm1.886 6.914L15 7.151V12.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V7.15l6.614 1.764a1.5 1.5 0 0 0 .772 0zM1.5 4h13a.5.5 0 0 1 .5.5v1.616L8.129 7.948a.5.5 0 0 1-.258 0L1 6.116V4.5a.5.5 0 0 1 .5-.5z"/>
+                            </svg>
+                        </div>
+                        投递简历列表
+                    </a>
+                    <a class="nav-link {% if request.path == '/search' %}active{% endif %}" href="/search">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-search" viewBox="0 0 16 16">
+                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                            </svg>
+                        </div>
+                        搜索
+                    </a>
+                    <a class="nav-link {% if request.path == '/advanced_search' %}active{% endif %}" href="/advanced_search">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-sliders" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M11.5 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM9.05 3a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0V3h9.05zM4.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM2.05 8a2.5 2.5 0 0 1 4.9 0H16v1H6.95a2.5 2.5 0 0 1-4.9 0H0V8h2.05zm9.45 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-2.45 1a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0v-1h9.05z"/>
+                            </svg>
+                        </div>
+                        高级搜索
+                    </a>
+                    <a class="nav-link {% if request.path == '/favorites' %}active{% endif %}" href="/favorites">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-heart" viewBox="0 0 16 16">
+                                <path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143c.06.055.119.112.176.171a3.12 3.12 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15z"/>
+                            </svg>
+                        </div>
+                        我的收藏
+                    </a>
+                    <div class="sb-sidenav-menu-heading">数据表</div>
+                    <a class="nav-link {% if request.path == '/recruitment_time' %}active{% endif %}" href="/recruitment_time">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-alarm" viewBox="0 0 16 16">
+                                <path d="M8.5 5.5a.5.5 0 0 0-1 0v3.362l-1.429 2.38a.5.5 0 1 0 .858.515l1.5-2.5A.5.5 0 0 0 8.5 9V5.5z"/>
+                                <path d="M6.5 0a.5.5 0 0 0 0 1H7v1.07a7.001 7.001 0 0 0-3.273 12.474l-.602.602a.5.5 0 0 0 .707.708l.746-.746A6.97 6.97 0 0 0 8 16a6.97 6.97 0 0 0 3.422-.892l.746.746a.5.5 0 0 0 .707-.708l-.601-.602A7.001 7.001 0 0 0 9 2.07V1h.5a.5.5 0 0 0 0-1h-3zm1.038 3.018a6.093 6.093 0 0 1 .924 0 6 6 0 1 1-.924 0zM0 3.5c0 .753.333 1.429.86 1.887A8.035 8.035 0 0 1 4.387 1.86 2.5 2.5 0 0 0 0 3.5zM13.5 1c-.753 0-1.429.333-1.887.86a8.035 8.035 0 0 1 3.527 3.527A2.5 2.5 0 0 0 13.5 1z"/>
+                            </svg>
+                        </div>
+                        时间分析表
+                    </a>
+                    <a class="nav-link {% if request.path == '/recruitment_company' %}active{% endif %} " href="/recruitment_company">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-building" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5-.5h-2a.5.5 0 0 1-.5.5V15h-2V1.309l-7 3.5V15h5V8.694zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5V15z"/>
+                                <path d="M2 11h1v1H2v-1zm2 0h1v1H4v-1zm-2 2h1v1H2v-1zm2 0h1v1H4v-1zm4-4h1v1H8V9zm2 0h1v1h-1V9zm-2 2h1v1H8v-1zm2 0h1v1h-1v-1zm2-2h1v1h-1V9zm0 2h1v1h-1v-1zM8 7h1v1H8V7zm2 0h1v1h-1V7zm2 0h1v1h-1V7zM8 5h1v1H8V5zm2 0h1v1h-1V5zm2 0h1v1h-1V5zm0-2h1v1h-1V3z"/>
+                            </svg>
+                        </div>
+                        单位分析表
+                    </a>
+                    <a class="nav-link {% if request.path == '/recruitment_location' %}active{% endif %} " href="/recruitment_location">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-map" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd"
+                                      d="M15.817.113A.5.5 0 0 1 16 .5v14a.5.5 0 0 1-.402.49l-5 1a.502.502 0 0 1-.196 0L5.5 15.01l-4.902.98A.5.5 0 0 1 0 15.5v-14a.5.5 0 0 1 .402-.49l5-1a.5.5 0 0 1 .196 0L10.5.99l4.902-.98a.5.5 0 0 1 .415.103zM10 1.91l-4-.8v12.98l4 .8V1.91zm1 12.98 4-.8V1.11l-4 .8v12.98zm-6-.8V1.11l-4 .8v12.98l4-.8z"/>
+                            </svg>
+                        </div>
+                        地点分析表
+                    </a>
+                    <a class="nav-link {% if request.path == '/recruitment_channel' %}active{% endif %} " href="/recruitment_channel">
+                        <div class="sb-nav-link-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                 class="bi bi-globe" viewBox="0 0 16 16">
+                                <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zM2.04 4.326c.325 1.329 2.532 2.54 3.717 2.54.684 0 1.05-.114 1.276-.305.22-.19.324-.428.324-.732 0-.306-.105-.551-.324-.732-.224-.19-.592-.305-1.276-.305-1.185 0-3.392 1.211-3.717 2.54zm.798 3.995c-.078.337.264.868.857 1.252-.239.1-.545.175-.857.175-.314 0-.615-.078-1.029-.234-.065-.024-.12-.055-.164-.098-.043-.043-.074-.1-.097-.164-.155-.415-.233-.718-.233-1.029 0-.314.078-.614.234-1.029.024-.044.055-.1.098-.164.043-.043.1-.074.164-.098.415-.156.718-.234 1.029-.234.314 0 .615.078 1.029.234.066.024.12.055.165.098.043.043.074.1.097.164.155.415.233.718.233 1.029 0 .314-.078.614-.234 1.029-.024.044-.055.1-.097.164-.044.043-.1.074-.165.098-.415.156-.718.234-1.029.234zm10.286-5.325c-.337.078-.868-.264-1.252-.857.1-.239.175-.545.175-.857 0-.314-.078-.615-.234-1.029-.024-.065-.055-.12-.098-.164-.043-.043-.1-.074-.164-.097-.415-.155-.718-.233-1.029-.233-.314 0-.615.078-1.029.233-.066.024-.12.055-.165.097-.043.043-.074.1-.098.164-.155.415-.233.718-.233 1.029 0 .314.078.614.234 1.029.024.065.055.12.098.164.043.043.1.074.164.097.415.156.718.234 1.029.234.314 0 .615-.078 1.029-.234.066.024.12.055.165.098.043.043.074.1.097.164.155.415.233.718.233 1.029 0 .314-.078.614-.234 1.029-.024.044-.055.1-.098.164-.043.043-.1.074-.164.097zm-3.633 5.206c-.325-1.329-2.532-2.54-3.717-2.54-.684 0-1.05.114-1.276-.305-.22-.19-.324-.428-.324-.732 0-.306-.105-.551-.324-.732-.224-.19-.592-.305-1.276-.305-1.185 0-3.392 1.211-3.717 2.54zm-.798-1.822c.078-.337-.264-.868-.857-1.252.239-.1.545-.175.857-.175.314 0 .615.078 1.029.234.065.024.12.055.164.098.043.043.074-.1.097-.164.155-.415.233-.718.233-1.029 0-.314.078-.614.234-1.029.024-.044.055-.1.098-.164.043-.043.1-.074.164-.098.415-.156.718-.234 1.029-.234.314 0 .615.078 1.029.234.066.024.12.055.165.098.043.043.074.1.097.164.155.415.233.718.233 1.029 0 .314-.078.614-.234 1.029-.024.044-.055.1-.098.164-.043.043-.1.074-.164.098-.415.156-.718.234-1.029.234-.314 0-.615-.078-1.029-.234-.066-.024-.12-.055-.165-.098-.043-.043-.074-.1-.097-.164-.155-.415-.233-.718-.233-1.029 0-.314.078-.614.234-1.029-.024-.044-.055-.1.098-.164.043-.043.1-.074.164-.098.415-.156.718-.234 1.029-.234.314 0 .615.078 1.029.234.066.024.12.055.165.098.043.043.074.1.097.164.155.415.233.718.233 1.029 0 .314-.078.614-.234 1.029-.024.044-.055.1-.098.164-.043.043-.1.074-.164.098-.415.156-.718.234-1.029.234-.314 0-.615-.078-1.029-.234-.066-.024-.12-.055-.165-.098-.043-.043-.074-.1-.097-.164-.155-.415-.233-.718-.233-1.029 0-.314.078-.614.234-1.029.024-.044.055-.1.098-.164.043-.043.1-.074.164-.098.415-.156.718-.234 1.029-.234.314 0 .615.078 1.029.234.066.024.12.055.165.098.043.043.074.1.097.164.155.415.233.718.233 1.029 0 .314-.078.614-.234 1.029-.024.044-.055.1-.098.164-.043.043-.1.074-.164.098-.415.156-.718.234-1.029.234-.314 0-.615-.078-1.029-.234-.066-.024-.12-.055-.165-.098-.043-.043-.074-.1-.097-.164-.155-.415-.233-.718-.233-1.029 0-.314.078-.614.234-1.029-.024-.044-.055-.1.098-.164.043-.043.1-.074.164-.098.415-.156.718-.234 1.029-.234.314 0 .615.078 1.029.234.066.024.12.055.165.098.043.043.074.1.097.164.155.415.233.718.233 1.029 0 .314-.078.614-.234 1.029-.024.044-.055.1-.098.164-.043.043-.1.074-.164.098-.415.156-.718.234-1.029.234-.314 0-.615-.078-1.029-.234-.066-.024-.12-.055-.165-.098-.043-.043-.074-.1-.097-.164-.155-.415-.233-.718-.233-1.029 0-.314.078-.614.234-1.029.024-.044.055-.1.098-.164.043-.043.1-.074.164-.098.415-.156.718-.234 1.029-.234.314 0 .615.078 1.029.234.066.024.12.055.165.098.043.043.074.1.097.164.155.415.233.718.233 1.029 0 .314-.078.614-.234 1.029-.024.044-.055.1-.098.164-.043.043-.1.074-.164.098-.415.156-.718.234-1.029.234-.314 0-.615-.078-1.029-.234-.066-.024-.12-.055-.165-.098-.043-.043-.074-.1-.097-.164-.155-.415-.233-.718-.233-1.029 0-.314.078-.614.234-1.029-.024-.044-.055-.1.098-.164.043-.043.1-.074.164-.098.415-.156.718-.234 1.029-.234.314 0 .615.078 1.029.234.066.024.12.055.165.098.043.043.074.1.097.164.155.415.233.718.233 1.029 0 .314-.078.614-.234 1.029-.024.044-.055.1-.098.164-.043.043-.1.074-.164.098-.415.156-.718.234-1.029.234-.314 0-.615-.078-1.029-.234-.066-.024-.12-.055-.165-.098-.043-.043-.074-.1-.097-.164-.155-.415-.233-.718-.233-1.029z"/>
+                            </svg>
+                        </div>
+                        渠道分析表
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div id="layoutSidenav_content">
+        <main>
+            <!-- Flash消息区域 -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="container-fluid px-4 mt-3">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+<script src="/static/js/scripts.js"></script>
+<script src="/static/js/echarts.js"></script>
+<script src="/static/js/all.js"></script>
+<script src="/static/js/table.js" crossorigin="anonymous"></script>
+<script src="/static/js/datatables-simple-demo.js"></script>
+{% block scriptcontent %}{% endblock %}
+</body>
+</html>

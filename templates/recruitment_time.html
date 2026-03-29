@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}招聘时间分析{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">招聘时间分析</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">分析招聘数据的时间分布</li>
+    </ol>
+    
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-chart-line me-1"></i>
+                    历年招聘数量趋势
+                </div>
+                <div class="card-body">
+                    <div id="yearChart" style="width: 100%;height: 400px"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar me-1"></i>
+                    招聘月份分布
+                </div>
+                <div class="card-body">
+                    <div id="monthChart" style="width: 100%;height: 400px"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scriptcontent %}
+<script src="/static/js/echarts.js"></script>
+<script>
+    // 历年招聘数量趋势
+    var yearChart = echarts.init(document.getElementById('yearChart'));
+    
+    // 处理年份数据
+    var years = [];
+    var counts = [];
+    {% for year, count in recruitment_by_year.items() %}
+        years.push({{ year }});
+        counts.push({{ count }});
+    {% endfor %}
+    
+    var yearOption = {
+        title: {
+            text: '历年招聘数量趋势',
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'axis'
+        },
+        xAxis: {
+            type: 'category',
+            data: years
+        },
+        yAxis: {
+            type: 'value'
+        },
+        series: [{
+            data: counts,
+            type: 'line',
+            smooth: true,
+            areaStyle: {
+                color: 'rgba(118,228,39,0.5)'
+            }
+        }]
+    };
+    yearChart.setOption(yearOption);
+    
+    // 招聘月份分布
+    var monthChart = echarts.init(document.getElementById('monthChart'));
+    
+    // 处理月份数据
+    var month_counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    {% for month, count in recruitment_by_month.items() %}
+        var monthIndex = {{ month }} - 1;
+        if (monthIndex >= 0 && monthIndex < month_counts.length) {
+            month_counts[monthIndex] = {{ count }};
+        }
+    {% endfor %}
+    
+    var monthOption = {
+        title: {
+            text: '招聘月份分布',
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'axis'
+        },
+        xAxis: {
+            type: 'category',
+            data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+        },
+        yAxis: {
+            type: 'value'
+        },
+        series: [{
+            data: month_counts,
+            type: 'bar',
+            itemStyle: {
+                color: '#5470c6'
+            }
+        }]
+    };
+    monthChart.setOption(monthOption);
+    
+    // 响应式调整
+    window.addEventListener('resize', function() {
+        yearChart.resize();
+        monthChart.resize();
+    });
+</script>
+{% endblock %}

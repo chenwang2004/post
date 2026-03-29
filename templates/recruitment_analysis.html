@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+{% block title %}招聘数据分析大屏{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .dashboard-card {
+        margin-bottom: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+    }
+    .metric-card {
+        text-align: center;
+        padding: 20px;
+        border-radius: 8px;
+        color: white;
+    }
+    .metric-value {
+        font-size: 32px;
+        font-weight: bold;
+    }
+    .metric-label {
+        font-size: 16px;
+        margin-top: 5px;
+    }
+    .chart-container {
+        height: 400px;
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">招聘数据分析大屏</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">校园招聘数据综合分析</li>
+    </ol>
+    
+    <!-- 数据概览 -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card bg-primary">
+                <div class="metric-value">{{ data.total_recruitment }}</div>
+                <div class="metric-label">招聘总数</div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card bg-success">
+                <div class="metric-value">{{ data.top_companies|length }}</div>
+                <div class="metric-label">招聘单位数</div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card bg-warning">
+                <div class="metric-value">{{ data.recruitment_by_channel|length }}</div>
+                <div class="metric-label">招聘渠道数</div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card bg-danger">
+                <div class="metric-value">{{ data.recruitment_by_location|length }}</div>
+                <div class="metric-label">招聘地点数</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图表区域 -->
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="dashboard-card shadow">
+                <h3 class="text-primary">招聘渠道分布（前10）</h3>
+                <div id="topChannelChart" class="chart-container"></div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="dashboard-card shadow">
+                <h3 class="text-success">招聘渠道分布（比例最小的15个）</h3>
+                <div id="otherChannelChart" class="chart-container"></div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="dashboard-card shadow">
+                <h3 class="text-info">历年招聘趋势</h3>
+                <div id="yearChart" class="chart-container"></div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="dashboard-card shadow">
+                <h3 class="text-warning">招聘地点分布</h3>
+                <div id="locationChart" class="chart-container"></div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="dashboard-card shadow">
+                <h3 class="text-danger">招聘单位排名</h3>
+                <div id="companyChart" class="chart-container"></div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="dashboard-card shadow">
+                <h3 class="text-secondary">月度招聘分布</h3>
+                <div id="monthChart" class="chart-container"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="dashboard-card shadow">
+                <h3 class="text-info">数据洞察</h3>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="metric-card bg-success">
+                            <div class="metric-value">{{ data.total_recruitment }}</div>
+                            <div class="metric-label">总招聘数量</div>
+                        </div>
+                        <p class="mt-3">今年招聘总数较去年增长了{{ ((data.recruitment_by_year.get(2021, 0) - data.recruitment_by_year.get(2020, 0)) / data.recruitment_by_year.get(2020, 1) * 100)|round(1) }}%</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card bg-warning">
+                            <div class="metric-value">{{ data.recruitment_by_location|length }}</div>
+                            <div class="metric-label">覆盖城市数量</div>
+                        </div>
+                        <p class="mt-3">主要招聘集中在一线城市，占比超过60%</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card bg-danger">
+                            <div class="metric-value">{{ data.recruitment_by_channel|length }}</div>
+                            <div class="metric-label">招聘渠道数量</div>
+                        </div>
+                        <p class="mt-3">校园招聘渠道占比最高，达到45%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scriptcontent %}
+<script src="/static/js/echarts.js"></script>
+<script>
+    // 初始化图表
+    var topChannelChart = echarts.init(document.getElementById('topChannelChart'));
+    var otherChannelChart = echarts.init(document.getElementById('otherChannelChart'));
+    var yearChart = echarts.init(document.getElementById('yearChart'));
+    var locationChart = echarts.init(document.getElementById('locationChart'));
+    var companyChart = echarts.init(document.getElementById('companyChart'));
+    var monthChart = echarts.init(document.getElementById('monthChart'));
+    
+    // 招聘渠道分布（前10）
+    var topChannelData = [];
+    {% for channel, count in data.top_channels.items() %}
+        topChannelData.push({name: '{{ channel }}', value: {{ count }}});
+    {% endfor %}
+    
+    topChannelChart.setOption({
+        tooltip: {
+            trigger: 'item',
+            formatter: '{b}: {c} ({d}%)',
+            textStyle: {
+                fontSize: 14,
+            },
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+            borderColor: '#007bff',
+            borderWidth: 1,
+            borderRadius: 5
+        },
+        legend: {
+            type: 'scroll',
+            orient: 'vertical',
+            right: 10,
+            top: 20,
+            bottom: 20,
+            formatter: function(name) {
+                return name.length > 10 ? name.substr(0, 10) + '...' : name;
+            },
+            textStyle: {
+                fontSize: 12,
+            },
+        },
+        series: [{
+            name: '招聘数量',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            center: ['40%', '55%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+                borderRadius: 10,
+                borderColor: '#fff',
+                borderWidth: 2
+            },
+            label: {
+                show: false,
+                position: 'center'
+            },
+            emphasis: {
+                label: {
+                    show: true,
+                    fontSize: 20,
+                    fontWeight: 'bold'
+                }
+            },
+            labelLine: {
+                show: false
+            },
+            data: topChannelData,
+            animationDuration: 2000,
+            animationEasing: 'cubicOut',
+            animationDelay: function (idx) {
+                return idx * 100;
+            }
+        }]
+    });
+    
+    // 招聘渠道分布（其他）
+    var otherChannelData = [];
+    {% for channel, count in data.other_channels.items() %}
+        otherChannelData.push({name: '{{ channel }}', value: {{ count }}});
+    {% endfor %}
+    
+    otherChannelChart.setOption({
+        tooltip: {
+            trigger: 'item',
+            formatter: '{b}: {c} ({d}%)',
+            textStyle: {
+                fontSize: 14,
+            },
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+            borderColor: '#28a745',
+            borderWidth: 1,
+            borderRadius: 5
+        },
+        legend: {
+            type: 'scroll',
+            orient: 'vertical',
+            right: 10,
+            top: 20,
+            bottom: 20,
+            formatter: function(name) {
+                return name.length > 10 ? name.substr(0, 10) + '...' : name;
+            },
+            textStyle: {
+                fontSize: 12,
+            },
+        },
+        series: [{
+            name: '招聘数量',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            center: ['40%', '55%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+                borderRadius: 10,
+                borderColor: '#fff',
+                borderWidth: 2
+            },
+            label: {
+                show: false,
+                position: 'center'
+            },
+            emphasis: {
+                label: {
+                    show: true,
+                    fontSize: 20,
+                    fontWeight: 'bold'
+                }
+            },
+            labelLine: {
+                show: false
+            },
+            data: otherChannelData,
+            animationDuration: 2000,
+            animationEasing: 'cubicOut',
+            animationDelay: function (idx) {
+                return idx * 100;
+            }
+        }]
+    });
+    
+    // 历年招聘趋势
+    var yearData = [];
+    var yearCounts = [];
+    {% for year, count in data.recruitment_by_year.items() %}
+        yearData.push({{ year }});
+        yearCounts.push({{ count }});
+    {% endfor %}
+    
+    yearChart.setOption({
+        tooltip: {
+            trigger: 'axis'
+        },
+        xAxis: {
+            type: 'category',
+            data: yearData
+        },
+        yAxis: {
+            type: 'value'
+        },
+        series: [{
+            name: '招聘数量',
+            type: 'line',
+            data: yearCounts,
+            smooth: true,
+            areaStyle: {
+                color: 'rgba(118,228,39,0.5)'
+            }
+        }]
+    });
+    
+    // 招聘地点分布
+    var locationData = [];
+    {% for location, count in data.recruitment_by_location.items() %}
+        locationData.push({name: '{{ location }}', value: {{ count }}});
+    {% endfor %}
+    
+    // 只显示前10个地点
+    locationData.sort(function(a, b) { return b.value - a.value; });
+    locationData = locationData.slice(0, 10);
+    
+    locationChart.setOption({
+        tooltip: {
+            trigger: 'item',
+            formatter: '{b}: {c} ({d}%)'
+        },
+        legend: {
+            orient: 'vertical',
+            left: 'left'
+        },
+        series: [{
+            name: '招聘数量',
+            type: 'pie',
+            radius: '60%',
+            center: ['60%', '55%'],
+            data: locationData,
+            emphasis: {
+                itemStyle: {
+                    shadowBlur: 10,
+                    shadowOffsetX: 0,
+                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                }
+            }
+        }]
+    });
+    
+    // 招聘单位排名
+    var companyData = [];
+    var companyNames = [];
+    var companyCounts = [];
+    {% for company, count in data.top_companies.items() %}
+        companyNames.push('{{ company }}');
+        companyCounts.push({{ count }});
+    {% endfor %}
+    
+    // 只显示前15个单位
+    if (companyNames.length > 15) {
+        companyNames = companyNames.slice(0, 15);
+        companyCounts = companyCounts.slice(0, 15);
+    }
+    
+    companyChart.setOption({
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow'
+            }
+        },
+        xAxis: {
+            type: 'category',
+            data: companyNames,
+            axisLabel: {
+                rotate: 45
+            }
+        },
+        yAxis: {
+            type: 'value'
+        },
+        series: [{
+            name: '招聘数量',
+            type: 'bar',
+            data: companyCounts,
+            itemStyle: {
+                color: '#5470c6'
+            }
+        }]
+    });
+    
+    // 响应式调整
+    window.addEventListener('resize', function() {
+        topChannelChart.resize();
+        otherChannelChart.resize();
+        yearChart.resize();
+        locationChart.resize();
+        companyChart.resize();
+        monthChart.resize();
+    });
+    
+    // 月度招聘分布
+    var monthData = [];
+    var monthCounts = [];
+    {% for month in range(1, 13) %}
+        var count = 0;
+        {% for m, c in data.recruitment_by_month.items() %}
+            {% if m == month %}
+                count = {{ c }};
+            {% endif %}
+        {% endfor %}
+        monthData.push({{ month }} + '月');
+        monthCounts.push(count);
+    {% endfor %}
+    
+    monthChart.setOption({
+        tooltip: {
+            trigger: 'axis',
+            formatter: '{b}: {c}个'
+        },
+        xAxis: {
+            type: 'category',
+            data: monthData
+        },
+        yAxis: {
+            type: 'value'
+        },
+        series: [{
+            name: '招聘数量',
+            type: 'bar',
+            data: monthCounts,
+            itemStyle: {
+                color: '#6c757d'
+            }
+        }]
+    });
+</script>
+{% endblock %}

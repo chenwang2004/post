@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}简历详情{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .section-card {
+        margin-bottom: 20px;
+    }
+    .list-item {
+        margin-bottom: 15px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+    .list-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .list-item-title {
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">简历详情</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="/resumes">我的简历</a></li>
+        <li class="breadcrumb-item active">{{ resume.resume_name }}</li>
+    </ol>
+    
+    <!-- 简历基本信息 -->
+    <div class="card section-card">
+        <div class="card-header">
+            <h5>基本信息</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>简历名称:</strong> {{ resume.resume_name }}</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3 form-check">
+                        <label class="form-check-label">
+                            <strong>设为默认简历:</strong> {% if resume.is_default %}是{% else %}否{% endif %}
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 教育背景 -->
+    <div class="card section-card">
+        <div class="card-header">
+            <h5>教育背景</h5>
+        </div>
+        <div class="card-body">
+            <!-- 教育背景列表 -->
+            {% if education %}
+                {% for edu in education %}
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <div class="list-item-title">
+                            {{ edu[1] }} - {{ edu[2] }}
+                        </div>
+                    </div>
+                    <p class="mb-1">
+                        <strong>学位：</strong>
+                        {% if edu[3] == 'high_school' %}高中{% elif edu[3] == 'associate' %}大专{% elif edu[3] == 'bachelor' %}本科{% elif edu[3] == 'master' %}硕士{% elif edu[3] == 'doctor' %}博士{% endif %}
+                    </p>
+                    <p class="mb-1">
+                        <strong>时间：</strong>
+                        {{ edu[4].strftime('%Y-%m') }} - {% if edu[5] %}{{ edu[5].strftime('%Y-%m') }}{% else %}至今{% endif %}
+                    </p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">暂无教育背景信息</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- 实习经历 -->
+    <div class="card section-card">
+        <div class="card-header">
+            <h5>实习经历</h5>
+        </div>
+        <div class="card-body">
+            <!-- 实习经历列表 -->
+            {% if internships %}
+                {% for inter in internships %}
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <div class="list-item-title">
+                            {{ inter[1] }} - {{ inter[2] }}
+                        </div>
+                    </div>
+                    <p class="mb-1">
+                        <strong>时间：</strong>
+                        {{ inter[3].strftime('%Y-%m') }} - {% if inter[4] %}{{ inter[4].strftime('%Y-%m') }}{% else %}至今{% endif %}
+                    </p>
+                    {% if inter[5] %}
+                        <p class="mb-0"><strong>职责描述：</strong>{{ inter[5] }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">暂无实习经历信息</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- 返回按钮 -->
+    <a href="/resumes" class="btn btn-secondary">返回简历列表</a>
+</div>
+{% endblock %}
+{% block scriptcontent %}
+<script>
+// 暂无需要的脚本
+</script>
+{% endblock %}

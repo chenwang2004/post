@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}高级搜索{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .favorite-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+    }
+    .movie-card {
+        position: relative;
+    }
+    .search-form {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">高级搜索</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">按多个条件筛选招聘信息</li>
+    </ol>
+    
+    <!-- 搜索表单 -->
+    <div class="search-form">
+        <form method="POST" action="/advanced_search">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="keyword" class="form-label">招聘单位关键字</label>
+                    <input type="text" class="form-control" id="keyword" name="keyword" 
+                           placeholder="输入招聘单位关键字">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="channel" class="form-label">招聘渠道</label>
+                    <select class="form-select" id="channel" name="channel">
+                        <option value="">全部渠道</option>
+                        {% for channel in channels %}
+                        <option value="{{ channel }}">{{ channel }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="year_from" class="form-label">年份从</label>
+                    <input type="number" class="form-control" id="year_from" name="year_from" 
+                           placeholder="例如：2020" min="2000" max="2030">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="year_to" class="form-label">年份到</label>
+                    <input type="number" class="form-control" id="year_to" name="year_to" 
+                           placeholder="例如：2025" min="2000" max="2030">
+                </div>
+            </div>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> 搜索
+                </button>
+                <button type="reset" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> 重置
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- 搜索结果 -->
+    {% if data %}
+        <div class="alert alert-success d-flex justify-content-between align-items-center" role="alert">
+            <span>找到 <strong>{{ data|length }}</strong> 条符合条件的招聘信息</span>
+            <form method="POST" action="/export_search" style="display:inline;">
+                <input type="hidden" name="keyword" value="{{ request.form.get('keyword', '') }}">
+                <input type="hidden" name="channel" value="{{ request.form.get('channel', '') }}">
+                <input type="hidden" name="year_from" value="{{ request.form.get('year_from', '') }}">
+                <input type="hidden" name="year_to" value="{{ request.form.get('year_to', '') }}">
+                <button type="submit" class="btn btn-success btn-sm">
+                    <i class="fas fa-file-excel"></i> 导出Excel
+                </button>
+            </form>
+        </div>
+        {% for item in data %}
+        <div class="card" style="width: 100%;margin-bottom: 20px; position: relative;">
+            <div class="favorite-btn">
+                <form method="post" action="/add_favorite">
+                    <input type="hidden" name="recruitment_unit" value="{{ item.recruitment[0] }}">
+                    <input type="hidden" name="recruitment_channel" value="{{ item.recruitment[1] }}">
+                    <input type="hidden" name="location" value="{{ item.recruitment[2] }}">
+                    <input type="hidden" name="time" value="{{ item.recruitment[3] }}">
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fa fa-heart"></i> 收藏
+                    </button>
+                </form>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">
+                    <span class="text-primary fw-bold">{{ item.recruitment[0] }}</span>
+                    <span class="text-success ml-2">{{ item.recruitment[4] }}年</span>
+                </h5>
+                <p class="card-text">
+                    <strong>招聘渠道：</strong>{{ item.recruitment[1] }}<br>
+                    <strong>地点：</strong>{{ item.recruitment[2] }}<br>
+                    <strong>时间：</strong>{{ item.recruitment[3] }}<br>
+                    <strong>月份：</strong>{{ item.recruitment[5] }}
+                </p>
+                
+                <!-- 投递简历按钮 -->
+                {% if item.positions %}
+                    <button type="button" class="btn btn-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#applyModal-{{ loop.index }}">
+                        <i class="fa fa-paper-plane"></i> 投递简历
+                    </button>
+                    
+                    <!-- 投递简历模态框 -->
+                    <div class="modal fade" id="applyModal-{{ loop.index }}" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="applyModalLabel">选择职位和简历投递</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>请选择要投递的职位和简历：</p>
+                                    <form action="/apply" method="POST">
+                                        <div class="mb-3">
+                                            <label for="position-{{ loop.index }}" class="form-label">选择职位</label>
+                                            <select class="form-select" id="position-{{ loop.index }}" name="position_id" required>
+                                                <option value="" selected>-- 选择职位 --</option>
+                                                {% for position in item.positions %}
+                                                    <option value="{{ position.id }}">{{ position.title }} - {{ position.salary }} | {{ position.location }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        {% if session.get('user_resumes') %}
+                                            <div class="mb-3">
+                                                <label for="resume-{{ loop.index }}" class="form-label">选择简历</label>
+                                                <select class="form-select" id="resume-{{ loop.index }}" name="resume_id" required>
+                                                    <option value="" selected>-- 选择简历 --</option>
+                                                    {% for resume in session.get('user_resumes') %}
+                                                        <option value="{{ resume.id }}">{{ resume.resume_name }}{% if resume.is_default %} (默认){% endif %}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        {% else %}
+                                            <p class="text-warning">您还没有创建简历，请先<a href="/resumes/create">创建简历</a>。</p>
+                                        {% endif %}
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                            {% if session.get('user_resumes') %}
+                                                <button type="submit" class="btn btn-primary">确认投递</button>
+                                            {% endif %}
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-muted mt-2">该公司暂无职位发布</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}
+{% block scriptcontent %}
+{% endblock %}

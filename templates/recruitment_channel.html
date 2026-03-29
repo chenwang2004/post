@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}招聘渠道分析{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">招聘渠道分析</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">分析招聘数据的渠道分布</li>
+    </ol>
+    
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie me-1"></i>
+                    招聘渠道分布
+                </div>
+                <div class="card-body">
+                    <div id="channelChart" style="width: 100%;height: 500px"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scriptcontent %}
+<script src="/static/js/echarts.js"></script>
+<script>
+    // 招聘渠道分布
+    var channelChart = echarts.init(document.getElementById('channelChart'));
+    
+    // 处理渠道数据
+    var channelData = [];
+    {% for i in range(channels|length) %}
+        channelData.push({name: '{{ channels[i] }}', value: {{ counts[i] }}});
+    {% endfor %}
+    
+    var channelOption = {
+        title: {
+            text: '招聘渠道分布',
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'item',
+            formatter: '{b}: {c} ({d}%)'
+        },
+        legend: {
+            orient: 'vertical',
+            left: 'left'
+        },
+        series: [{
+            name: '招聘数量',
+            type: 'pie',
+            radius: '60%',
+            center: ['50%', '55%'],
+            data: channelData,
+            emphasis: {
+                itemStyle: {
+                    shadowBlur: 10,
+                    shadowOffsetX: 0,
+                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                }
+            }
+        }]
+    };
+    channelChart.setOption(channelOption);
+    
+    // 响应式调整
+    window.addEventListener('resize', function() {
+        channelChart.resize();
+    });
+</script>
+{% endblock %}

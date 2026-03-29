@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+{% block title %}编辑简历{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .section-card {
+        margin-bottom: 20px;
+    }
+    .list-item {
+        margin-bottom: 15px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+    .list-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .list-item-title {
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">编辑简历</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="/resumes">我的简历</a></li>
+        <li class="breadcrumb-item active">{{ resume.resume_name }}</li>
+    </ol>
+    
+    <!-- 合并后的简历编辑表单 -->
+    <form method="post" action="/resumes/{{ resume.id }}/edit">
+    <!-- 简历基本信息 -->
+    <div class="card section-card">
+        <div class="card-header">
+            <h5>基本信息</h5>
+        </div>
+        <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="resume_name" class="form-label">简历名称</label>
+                            <input type="text" class="form-control" id="resume_name" name="resume_name" value="{{ resume.resume_name }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="is_default" name="is_default" {% if resume.is_default %}checked{% endif %}>
+                            <label class="form-check-label" for="is_default">设为默认简历</label>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+    
+    <!-- 教育背景 -->
+    <div class="card section-card">
+        <div class="card-header">
+            <h5>教育背景</h5>
+        </div>
+        <div class="card-body">
+            <!-- 教育背景编辑表单 -->
+            {% if resume.education %}
+                {% for edu in resume.education %}
+                <div class="list-item">
+                    <h6>教育背景</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="school{{ edu[0] }}" class="form-label">学校名称</label>
+                                <input type="text" class="form-control" id="school{{ edu[0] }}" name="edu_school_{{ edu[0] }}" value="{{ edu[1] }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="major{{ edu[0] }}" class="form-label">专业名称</label>
+                                <input type="text" class="form-control" id="major{{ edu[0] }}" name="edu_major_{{ edu[0] }}" value="{{ edu[2] }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="degree{{ edu[0] }}" class="form-label">学位</label>
+                                <select class="form-select" id="degree{{ edu[0] }}" name="edu_degree_{{ edu[0] }}" required>
+                                    <option value="high_school" {% if edu[3] == 'high_school' %}selected{% endif %}>高中</option>
+                                    <option value="associate" {% if edu[3] == 'associate' %}selected{% endif %}>大专</option>
+                                    <option value="bachelor" {% if edu[3] == 'bachelor' %}selected{% endif %}>本科</option>
+                                    <option value="master" {% if edu[3] == 'master' %}selected{% endif %}>硕士</option>
+                                    <option value="doctor" {% if edu[3] == 'doctor' %}selected{% endif %}>博士</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="start_date{{ edu[0] }}" class="form-label">开始时间</label>
+                                <input type="month" class="form-control" id="start_date{{ edu[0] }}" name="edu_start_date_{{ edu[0] }}" value="{{ edu[4].strftime('%Y-%m') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="end_date{{ edu[0] }}" class="form-label">结束时间</label>
+                                <input type="month" class="form-control" id="end_date{{ edu[0] }}" name="edu_end_date_{{ edu[0] }}" {% if edu[5] %}value="{{ edu[5].strftime('%Y-%m') }}"{% endif %}>
+                                <div class="form-text">未结束可留空</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- 显示一个空的教育背景表单 -->
+                <div class="list-item">
+                    <h6>教育背景</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="school_new" class="form-label">学校名称</label>
+                                <input type="text" class="form-control" id="school_new" name="edu_school_new" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="major_new" class="form-label">专业名称</label>
+                                <input type="text" class="form-control" id="major_new" name="edu_major_new" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="degree_new" class="form-label">学位</label>
+                                <select class="form-select" id="degree_new" name="edu_degree_new" required>
+                                    <option value="high_school">高中</option>
+                                    <option value="associate">大专</option>
+                                    <option value="bachelor" selected>本科</option>
+                                    <option value="master">硕士</option>
+                                    <option value="doctor">博士</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="start_date_new" class="form-label">开始时间</label>
+                                <input type="month" class="form-control" id="start_date_new" name="edu_start_date_new" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="end_date_new" class="form-label">结束时间</label>
+                                <input type="month" class="form-control" id="end_date_new" name="edu_end_date_new">
+                                <div class="form-text">未结束可留空</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- 实习经历 -->
+    <div class="card section-card">
+        <div class="card-header">
+            <h5>实习经历</h5>
+        </div>
+        <div class="card-body">
+            <!-- 实习经历编辑表单 -->
+            {% if resume.internships %}
+                {% for inter in resume.internships %}
+                <div class="list-item">
+                    <h6>实习经历</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="company{{ inter[0] }}" class="form-label">公司名称</label>
+                                <input type="text" class="form-control" id="company{{ inter[0] }}" name="inter_company_{{ inter[0] }}" value="{{ inter[1] }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="position{{ inter[0] }}" class="form-label">职位名称</label>
+                                <input type="text" class="form-control" id="position{{ inter[0] }}" name="inter_position_{{ inter[0] }}" value="{{ inter[2] }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="start_date{{ inter[0] }}" class="form-label">开始时间</label>
+                                <input type="month" class="form-control" id="start_date{{ inter[0] }}" name="inter_start_date_{{ inter[0] }}" value="{{ inter[3].strftime('%Y-%m') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="end_date{{ inter[0] }}" class="form-label">结束时间</label>
+                                <input type="month" class="form-control" id="end_date{{ inter[0] }}" name="inter_end_date_{{ inter[0] }}" {% if inter[4] %}value="{{ inter[4].strftime('%Y-%m') }}"{% endif %}>
+                                <div class="form-text">未结束可留空</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description{{ inter[0] }}" class="form-label">职责描述</label>
+                        <textarea class="form-control" id="description{{ inter[0] }}" name="inter_description_{{ inter[0] }}" rows="3">{% if inter[5] %}{{ inter[5] }}{% endif %}</textarea>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- 显示一个空的实习经历表单 -->
+                <div class="list-item">
+                    <h6>实习经历</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="company_new" class="form-label">公司名称</label>
+                                <input type="text" class="form-control" id="company_new" name="inter_company_new" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="position_new" class="form-label">职位名称</label>
+                                <input type="text" class="form-control" id="position_new" name="inter_position_new" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="start_date_new" class="form-label">开始时间</label>
+                                <input type="month" class="form-control" id="start_date_new" name="inter_start_date_new" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="end_date_new" class="form-label">结束时间</label>
+                                <input type="month" class="form-control" id="end_date_new" name="inter_end_date_new">
+                                <div class="form-text">未结束可留空</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description_new" class="form-label">职责描述</label>
+                        <textarea class="form-control" id="description_new" name="inter_description_new" rows="3"></textarea>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- 技能标签 -->
+    <div class="card section-card">
+        <div class="card-header">
+            <h5>技能标签</h5>
+        </div>
+        <div class="card-body">
+            <!-- 技能编辑表单 -->
+            {% if resume.skills %}
+                <div class="d-flex flex-wrap">
+                    {% for skill in resume.skills %}
+                    <div class="list-item" style="width: 300px; margin-right: 20px; margin-bottom: 20px;">
+                        <h6>技能标签</h6>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="skill_name{{ skill[0] }}" class="form-label">技能名称</label>
+                                    <input type="text" class="form-control" id="skill_name{{ skill[0] }}" name="skill_name_{{ skill[0] }}" value="{{ skill[1] }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="proficiency{{ skill[0] }}" class="form-label">熟练度</label>
+                                    <select class="form-select" id="proficiency{{ skill[0] }}" name="skill_proficiency_{{ skill[0] }}">
+                                        <option value="beginner" {% if skill[2] == 'beginner' %}selected{% endif %}>入门</option>
+                                        <option value="intermediate" {% if skill[2] == 'intermediate' %}selected{% endif %}>中级</option>
+                                        <option value="advanced" {% if skill[2] == 'advanced' %}selected{% endif %}>高级</option>
+                                        <option value="expert" {% if skill[2] == 'expert' %}selected{% endif %}>专家</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- 显示一个空的技能标签表单 -->
+                <div class="list-item" style="width: 300px;">
+                    <h6>技能标签</h6>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="skill_name_new" class="form-label">技能名称</label>
+                                <input type="text" class="form-control" id="skill_name_new" name="skill_name_new" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="proficiency_new" class="form-label">熟练度</label>
+                                <select class="form-select" id="proficiency_new" name="skill_proficiency_new">
+                                    <option value="beginner">入门</option>
+                                    <option value="intermediate" selected>中级</option>
+                                    <option value="advanced">高级</option>
+                                    <option value="expert">专家</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- 保存按钮 -->
+    <div class="mt-4 mb-4">
+        <button type="submit" class="btn btn-primary">保存所有修改</button>
+        <a href="/resumes" class="btn btn-secondary ms-2">返回简历列表</a>
+    </div>
+    </form>
+</div>
+{% endblock %}
+{% block scriptcontent %}
+{% endblock %}

@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}高级搜索结果{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .favorite-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+    }
+    .movie-card {
+        position: relative;
+    }
+    .search-filters {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    .favorite-star {
+        color: #e74c3c;
+    }
+    .favorited-star {
+        color: #3498db;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">高级搜索结果</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="/">首页</a></li>
+        <li class="breadcrumb-item"><a href="/advanced_search">高级搜索</a></li>
+        <li class="breadcrumb-item active">搜索结果</li>
+    </ol>
+    
+    <!-- 显示搜索筛选条件 -->
+    <div class="search-filters">
+        <h5>搜索条件</h5>
+        <div class="row">
+            <div class="col-md-2">
+                <strong>关键字：</strong>{{ keyword if keyword else '全部' }}
+            </div>
+            <div class="col-md-2">
+                <strong>招聘渠道：</strong>{{ channel if channel else '全部' }}
+            </div>
+            <div class="col-md-2">
+                <strong>地点：</strong>{{ location if location else '全部' }}
+            </div>
+            <div class="col-md-3">
+                <strong>时间范围：</strong>{{ start_date if start_date else '开始时间' }} 至 {{ end_date if end_date else '结束时间' }}
+            </div>
+            <div class="col-md-3 text-end">
+                <a href="/advanced_search" class="btn btn-primary btn-sm">
+                    <i class="fa fa-search"></i> 调整搜索条件
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 搜索结果列表 -->
+    {% if results %}
+        <div class="mb-4">
+            <span class="text-muted">找到 {{ results|length }} 条结果</span>
+        </div>
+        
+        {% for item in results %}
+        <div class="card" style="width: 100%;margin-bottom: 20px; position: relative;">
+            <div class="favorite-btn">
+                <form class="favorite-form" data-unit="{{ item[0] }}" data-channel="{{ item[1] }}" data-location="{{ item[2] }}" data-time="{{ item[3] }}">
+                    <input type="hidden" name="recruitment_unit" value="{{ item[0] }}">
+                    <input type="hidden" name="recruitment_channel" value="{{ item[1] }}">
+                    <input type="hidden" name="location" value="{{ item[2] }}">
+                    <input type="hidden" name="time" value="{{ item[3] }}">
+                    {% if (item[0], item[1], item[2], item[3]) in favorite_set %}
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa fa-heart favorited-star"></i> 已收藏
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="fa fa-heart favorite-star"></i> 收藏
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">
+                    <span class="text-primary fw-bold">{{ item[0] }}</span>
+                    <span class="text-success ml-2">{{ item[4] }}年</span>
+                </h5>
+                <p class="card-text">
+                    <strong>招聘渠道：</strong>{{ item[1] }}<br>
+                    <strong>地点：</strong>{{ item[2] }}<br>
+                    <strong>时间：</strong>{{ item[3] }}<br>
+                    <strong>月份：</strong>{{ item[5] }}
+                </p>
+                <div class="mt-3">
+                    {% if user_resumes %}
+                        {% if (item[0], item[1], item[2], item[3]) in application_set %}
+                            <button type="button" class="btn btn-secondary btn-sm disabled">
+                                <i class="fa fa-check"></i> 已投递
+                            </button>
+                        {% else %}
+                            <form class="application-form" data-unit="{{ item[0] }}" data-channel="{{ item[1] }}" data-location="{{ item[2] }}" data-time="{{ item[3] }}">
+                                <input type="hidden" name="recruitment_unit" value="{{ item[0] }}">
+                                <input type="hidden" name="recruitment_channel" value="{{ item[1] }}">
+                                <input type="hidden" name="location" value="{{ item[2] }}">
+                                <input type="hidden" name="time" value="{{ item[3] }}">
+                                <select name="resume_id" class="form-control mr-2" style="width: auto;">
+                                    {% for resume in user_resumes %}
+                                        <option value="{{ resume.id }}">{{ resume.resume_name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-paper-plane"></i> 投递简历
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <a href="/resume/create" class="btn btn-primary btn-sm">
+                            <i class="fa fa-plus"></i> 创建简历
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">没有找到匹配的招聘信息</h4>
+            <p>请尝试调整搜索条件后重新搜索。</p>
+            <hr>
+            <p class="mb-0"><a href="/advanced_search" class="btn btn-primary">返回高级搜索</a></p>
+        </div>
+    {% endif %}
+    
+    <!-- 分页导航 -->
+    {% if total_pages > 1 %}
+    <div class="pagination justify-content-center mt-4">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <!-- 上一页按钮 -->
+                {% if page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="/advanced_search_results?keyword={{ keyword }}&channel={{ channel }}&location={{ location }}&start_date={{ start_date }}&end_date={{ end_date }}&page={{ page-1 }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-hidden="true">&laquo;</span>
+                    </li>
+                {% endif %}
+                
+                <!-- 页码按钮 -->
+                {% for i in range(1, total_pages + 1) %}
+                    {% if i <= page + 2 and i >= page - 2 %}
+                        <li class="page-item {% if i == page %}active{% endif %}">
+                            <a class="page-link" href="/advanced_search_results?keyword={{ keyword }}&channel={{ channel }}&location={{ location }}&start_date={{ start_date }}&end_date={{ end_date }}&page={{ i }}">{{ i }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                <!-- 下一页按钮 -->
+                {% if page < total_pages %}
+                    <li class="page-item">
+                        <a class="page-link" href="/advanced_search_results?keyword={{ keyword }}&channel={{ channel }}&location={{ location }}&start_date={{ start_date }}&end_date={{ end_date }}&page={{ page+1 }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link" aria-hidden="true">&raquo;</span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scriptcontent %}
+<script>
+    // 处理收藏表单提交
+    document.querySelectorAll('.favorite-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = this.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 处理中...';
+            
+            fetch('/add_favorite', {
+                method: 'POST',
+                body: new FormData(this)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.action === 'favorite') {
+                        // 切换到已收藏状态
+                        btn.innerHTML = '<i class="fa fa-heart favorited-star"></i> 已收藏';
+                        btn.className = 'btn btn-primary btn-sm';
+                    } else {
+                        // 切换到未收藏状态
+                        btn.innerHTML = '<i class="fa fa-heart favorite-star"></i> 收藏';
+                        btn.className = 'btn btn-danger btn-sm';
+                    }
+                    alert(data.message);
+                } else {
+                    alert(data.message);
+                    if (data.message.includes('请先登录')) {
+                        window.location.href = '/login';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('操作失败，请重试！');
+            })
+            .finally(() => {
+                btn.disabled = false;
+            });
+        });
+    });
+    
+    // 处理投递表单提交
+    document.querySelectorAll('.application-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = this.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 投递中...';
+            
+            fetch('/submit_application', {
+                method: 'POST',
+                body: new FormData(this)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 投递成功，将按钮改为已投递状态
+                    btn.innerHTML = '<i class="fa fa-check"></i> 已投递';
+                    btn.className = 'btn btn-secondary btn-sm';
+                    btn.disabled = true; // 禁用按钮防止重复投递
+                    alert(data.message);
+                } else {
+                    alert(data.message);
+                    if (data.message.includes('请先登录')) {
+                        window.location.href = '/login';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('投递失败，请重试！');
+            });
+        });
+    });
+</script>
+{% endblock %}

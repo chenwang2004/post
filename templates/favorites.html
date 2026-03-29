@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}我的收藏{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .favorite-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+    }
+    .recruitment-card {
+        position: relative;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">我的收藏</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">管理我收藏的招聘信息</li>
+    </ol>
+    
+    {% if favorite_recruitments %}
+        {% for item in favorite_recruitments %}
+        <div class="card recruitment-card" style="width: 100%;margin-bottom: 20px; position: relative;">
+            <div class="favorite-btn">
+                <form class="favorite-form" data-unit="{{ item[0] }}" data-channel="{{ item[1] }}" data-location="{{ item[2] }}" data-time="{{ item[3] }}" style="display: inline;">
+                    <input type="hidden" name="recruitment_unit" value="{{ item[0] }}">
+                    <input type="hidden" name="recruitment_channel" value="{{ item[1] }}">
+                    <input type="hidden" name="location" value="{{ item[2] }}">
+                    <input type="hidden" name="time" value="{{ item[3] }}">
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-heart"></i> 取消收藏
+                    </button>
+                </form>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">
+                    <span class="text-primary fw-bold">{{ item[0] }}</span>
+                </h5>
+                <p class="card-text">
+                    <strong>招聘渠道：</strong>{{ item[1] }}<br>
+                    <strong>地点：</strong>{{ item[2] }}<br>
+                    <strong>时间：</strong>{{ item[3] }}
+                </p>
+                <div class="mt-3">
+                    {% if session.get('user_id') %}
+                        {% if user_resumes %}
+                            {% if (item[0], item[1], item[2], item[3]) in application_set %}
+                                <button type="button" class="btn btn-secondary btn-sm disabled">
+                                    <i class="fa fa-check"></i> 已投递
+                                </button>
+                            {% else %}
+                                <form class="application-form form-inline" data-unit="{{ item[0] }}" data-channel="{{ item[1] }}" data-location="{{ item[2] }}" data-time="{{ item[3] }}">
+                                    <input type="hidden" name="recruitment_unit" value="{{ item[0] }}">
+                                    <input type="hidden" name="recruitment_channel" value="{{ item[1] }}">
+                                    <input type="hidden" name="location" value="{{ item[2] }}">
+                                    <input type="hidden" name="time" value="{{ item[3] }}">
+                                    <select name="resume_id" class="form-control mr-2" style="width: auto;">
+                                        {% for resume in user_resumes %}
+                                            <option value="{{ resume.id }}">{{ resume.resume_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="fa fa-paper-plane"></i> 投递简历
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <a href="/resume/create" class="btn btn-primary btn-sm">
+                                <i class="fa fa-plus"></i> 创建简历
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="/login" class="btn btn-primary btn-sm">
+                            <i class="fa fa-sign-in"></i> 登录投递
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">还没有收藏的招聘信息</h4>
+            <p>快去 <a href="/search" class="alert-link">搜索页面</a> 或 <a href="/advanced_search" class="alert-link">高级搜索</a> 收藏您喜欢的招聘信息吧！</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scriptcontent %}
+<script>
+    // 处理取消收藏表单提交
+    document.querySelectorAll('.favorite-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = this.querySelector('button');
+            const card = this.closest('.card'); // 获取当前表单所在的卡片元素
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 处理中...';
+            
+            fetch('/add_favorite', {
+                method: 'POST',
+                body: new FormData(this)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.action === 'unfavorite') {
+                        // 动态删除当前卡片
+                        if (card) {
+                            // 添加删除动画效果
+                            card.style.opacity = '0';
+                            card.style.transition = 'opacity 0.3s ease';
+                            setTimeout(() => {
+                                card.remove();
+                                // 检查是否还有收藏项，如果没有则显示空状态
+                                if (document.querySelectorAll('.recruitment-card').length === 0) {
+                                    window.location.reload(); // 刷新页面显示空状态
+                                }
+                            }, 300);
+                        }
+                    }
+                    alert(data.message);
+                } else {
+                    alert(data.message);
+                    if (data.message.includes('请先登录')) {
+                        window.location.href = '/login';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('操作失败，请重试！');
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            });
+        });
+    });
+
+    // 处理投递表单提交
+    document.querySelectorAll('.application-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = this.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 投递中...';
+            
+            fetch('/submit_application', {
+                method: 'POST',
+                body: new FormData(this)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 投递成功，将按钮改为已投递状态
+                    btn.innerHTML = '<i class="fa fa-check"></i> 已投递';
+                    btn.className = 'btn btn-secondary btn-sm';
+                    btn.disabled = true; // 禁用按钮防止重复投递
+                    alert(data.message);
+                } else {
+                    alert(data.message);
+                    if (data.message.includes('请先登录')) {
+                        window.location.href = '/login';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('投递失败，请重试！');
+            });
+        });
+    });
+</script>
+{% endblock %}

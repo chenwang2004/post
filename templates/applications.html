@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}我的投递记录{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .application-card {
+        transition: all 0.3s ease;
+    }
+    .application-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    .status-badge {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">我的投递记录</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">查看和管理我的简历投递状态</li>
+    </ol>
+    
+    <!-- 投递记录列表 -->
+    {% if applications %}
+        <div class="row">
+            {% for app in applications %}
+            <div class="col-md-12 mb-4">
+                <div class="card application-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title">
+                                    {{ app[2] }} - {{ app[3] }}
+                                </h5>
+                                <p class="card-text text-muted mb-0">
+                                    投递时间：{{ app[5].strftime('%Y-%m-%d %H:%M') }}
+                                </p>
+                            </div>
+                            <span class="status-badge badge 
+                                {% if app[4] == 'pending' %}bg-primary{% elif app[4] == 'reviewed' %}bg-info{% elif app[4] == 'interview' %}bg-warning{% elif app[4] == 'offer' %}bg-success{% elif app[4] == 'rejected' %}bg-danger{% endif %}">
+                                {% if app[4] == 'pending' %}待处理{% elif app[4] == 'reviewed' %}已查看{% elif app[4] == 'interview' %}面试通知{% elif app[4] == 'offer' %}已录用{% elif app[4] == 'rejected' %}已拒绝{% else %}{{ app[4] }}{% endif %}
+                            </span>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                <strong>简历：</strong>{{ app[6] }}
+                            </div>
+                            <div class="col-md-4">
+                                <strong>简历ID：</strong>{{ app[1] }}
+                            </div>
+                            <div class="col-md-4">
+                                <strong>投递ID：</strong>{{ app[0] }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">暂无投递记录</h4>
+            <p>您还没有投递任何简历，快去寻找心仪的职位吧！</p>
+            <hr>
+            <a href="/home" class="btn btn-primary">返回首页</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scriptcontent %}
+{% endblock %}

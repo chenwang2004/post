@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}我的简历{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .resume-card {
+        transition: all 0.3s ease;
+    }
+    .resume-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    .default-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">我的简历</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">管理我的个人简历</li>
+    </ol>
+    
+    <!-- 添加简历按钮 -->
+    <div class="d-flex justify-content-between mb-4">
+        <div>
+            <h4>简历列表</h4>
+            <p class="text-muted">您可以创建多个版本的简历，每个版本可以包含不同的教育背景、实习经历和技能</p>
+        </div>
+        <a href="/resumes/create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 创建新简历
+        </a>
+    </div>
+    
+    <!-- 简历列表 -->
+    {% if resumes %}
+        <div class="row">
+            {% for resume in resumes %}
+            <div class="col-md-4 mb-4">
+                <div class="card resume-card h-100">
+                    {% if resume.is_default %}
+                        <span class="badge bg-success default-badge">默认</span>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            {{ resume.resume_name }}
+                        </h5>
+                        <p class="card-text">
+                            <strong>创建时间：</strong>{{ resume.created_at.strftime('%Y-%m-%d') }}<br>
+                            <strong>更新时间：</strong>{{ resume.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                        </p>
+                        <div class="d-flex justify-content-between">
+                            <a href="/resumes/{{ resume.id }}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i> 查看
+                            </a>
+                            <a href="/resumes/{{ resume.id }}/edit" class="btn btn-primary btn-sm">
+                                <i class="fas fa-edit"></i> 编辑
+                            </a>
+                            <form method="post" action="/resumes/{{ resume.id }}/delete" style="display: inline;">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('确定要删除这份简历吗？');">
+                                    <i class="fas fa-trash"></i> 删除
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">还没有创建简历</h4>
+            <p>点击上方的"创建新简历"按钮开始创建您的第一份简历吧！</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scriptcontent %}
+{% endblock %}

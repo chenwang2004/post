@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}职位列表{% endblock %}
+{% block stylecontent %}
+<link href="/static/css/styles.css" rel="stylesheet"/>
+<style>
+    .position-card {
+        transition: all 0.3s ease;
+    }
+    .position-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    .apply-btn {
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">职位列表</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">浏览和申请职位</li>
+    </ol>
+    
+    {% if positions %}
+        <div class="row">
+            {% for position in positions %}
+            <div class="col-md-12 mb-4">
+                <div class="card position-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title">{{ position.title }}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">{{ position.company_name }}</h6>
+                                <p class="card-text text-muted mb-1">
+                                    <span class="badge bg-primary me-2">{{ position.location }}</span>
+                                    <span class="badge bg-success me-2">{{ position.salary }}</span>
+                                    <span class="text-sm">发布时间：{{ position.created_at.strftime('%Y-%m-%d') }}</span>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6>职位描述：</h6>
+                            <p class="card-text">{{ position.description }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6>职位要求：</h6>
+                            <p class="card-text">{{ position.requirements }}</p>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            {% if user_id %}
+                                {% if user_resumes %}
+                                    <!-- 投递按钮 - 点击显示简历选择模态框 -->
+                                    <button type="button" class="btn btn-primary apply-btn" data-bs-toggle="modal" data-bs-target="#applyModal{{ position.id }}">
+                                        投递简历
+                                    </button>
+                                    
+                                    <!-- 简历选择模态框 -->
+                                    <div class="modal fade" id="applyModal{{ position.id }}" tabindex="-1" aria-labelledby="applyModalLabel{{ position.id }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="applyModalLabel{{ position.id }}">选择简历投递</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>请选择要投递的简历：</p>
+                                                    <form action="/apply" method="POST">
+                                                        <input type="hidden" name="position_id" value="{{ position.id }}">
+                                                        <div class="mb-3">
+                                                            <select class="form-select" name="resume_id" required>
+                                                                <option value="" selected>-- 选择简历 --</option>
+                                                                {% for resume in user_resumes %}
+                                                                    <option value="{{ resume.id }}">{{ resume.resume_name }}{% if resume.is_default %} (默认){% endif %}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                                            <button type="submit" class="btn btn-primary">确认投递</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <!-- 没有简历，提示创建 -->
+                                    <a href="/resumes/create" class="btn btn-primary apply-btn">
+                                        去创建简历
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <!-- 未登录，提示登录 -->
+                                <a href="/login" class="btn btn-primary apply-btn">
+                                    登录后投递
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">暂无职位</h4>
+            <p>目前没有可用的职位信息，请稍后再来查看！</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scriptcontent %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
